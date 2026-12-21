@@ -307,6 +307,7 @@
   if (form) {
     var status = $("#enquiry-status"), summary = $("#enquiry-summary"), mailLink = $("#enquiry-mail");
     var msgs = JSON.parse(form.dataset.msgs || "{}");
+    var openedAt = Date.now();
     var setErr = function (f, m) {
       var wrap = f.closest(".fld"), out = wrap && wrap.querySelector(".err");
       if (wrap) wrap.classList.toggle("has-error", !!m);
@@ -341,6 +342,12 @@
         status.hidden = false; status.focus();
       };
       if (form.dataset.endpoint) {
+        /* Seema One checks these: time to fill in (bots are instant), the page, and the visit's source */
+        var q = new URLSearchParams(location.search), first = {};
+        try { first = JSON.parse(sessionStorage.getItem("s1v") || "{}"); } catch (err) {}
+        d.set("elapsed", String(Date.now() - openedAt));
+        d.set("page", location.href.split("#")[0]);
+        ["utm_source", "utm_medium", "utm_campaign"].forEach(function (k) { d.set(k, q.get(k) || first[k] || ""); });
         fetch(form.dataset.endpoint, { method: "POST", body: d, headers: { Accept: "application/json" } })
           .then(function (r) { if (!r.ok) throw new Error(); $("[data-sent]", status).hidden = false; $("[data-ready]", status).hidden = true; status.hidden = false; status.focus(); form.reset(); })
           .catch(ready);
@@ -484,4 +491,32 @@
       if (e.isIntersecting) { load(); show(k); play(); } else stop();
     });
   }, { rootMargin: "300px 0px" }).observe(win);
+})();
+
+/* ==========================================================================
+   Visit counter for Seema One Marketing: one anonymous count per page view.
+   No cookie, no identifier, nothing stored on our side but a daily total per page
+   and source. The visit's first referrer and UTM tags stay in this tab only
+   (sessionStorage) so later pages count towards the same source.
+   ========================================================================== */
+(function () {
+  "use strict";
+  var ENDPOINT = "https://erp.seema.qa/seema/visit";
+  if (!navigator.sendBeacon || navigator.globalPrivacyControl || navigator.doNotTrack === "1") return;
+  if (!/^(www\.)?seema\.qa$/.test(location.hostname)) return;
+  var first = null, entry = false;
+  try { first = JSON.parse(sessionStorage.getItem("s1v") || "null"); } catch (e) {}
+  if (!first) {
+    var q = new URLSearchParams(location.search);
+    first = { referrer: document.referrer || "", utm_source: q.get("utm_source") || "",
+              utm_medium: q.get("utm_medium") || "", utm_campaign: q.get("utm_campaign") || "" };
+    entry = true;
+    try { sessionStorage.setItem("s1v", JSON.stringify(first)); } catch (e) {}
+  }
+  var w = Math.min(screen.width || innerWidth, innerWidth);
+  var device = w < 768 ? "mobile" : (w <= 1024 && "ontouchstart" in window ? "tablet" : "desktop");
+  var body = JSON.stringify({ page: location.href.split("#")[0], referrer: first.referrer,
+    utm_source: first.utm_source, utm_medium: first.utm_medium, utm_campaign: first.utm_campaign,
+    device: device, entry: entry });
+  try { navigator.sendBeacon(ENDPOINT, new Blob([body], { type: "text/plain" })); } catch (e) {}
 })();
