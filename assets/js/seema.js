@@ -316,9 +316,10 @@
     };
     var validate = function () {
       var ok = true, first = null;
-      ["name", "email", "message"].forEach(function (id) {
-        var f = form.elements[id], v = (f.value || "").trim(), m = "";
-        if (!v) m = msgs.required;
+      ["name", "email", "phone", "message"].forEach(function (id) {
+        var f = form.elements[id], v = (f.value || "").trim(), m = "", digits = v.replace(/\D/g, "").length;
+        if (id === "phone") m = v && (!/^[+\d\s().\-]+$/.test(v) || digits < 8 || digits > 15) ? msgs.phone : "";
+        else if (!v) m = msgs.required;
         else if (id === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) m = msgs.email;
         else if (id === "message" && v.length < 20) m = msgs.short;
         setErr(f, m); if (m) { ok = false; first = first || f; }
@@ -337,6 +338,7 @@
         msgs.l_timeline + ": " + (d.get("timeline") || "—"), msgs.l_lang + ": " + (d.get("lang") || "—"), "", d.get("message")
       ].join("\n");
       var ready = function () {
+        $("[data-sent]", status).hidden = true; $("[data-ready]", status).style.display = "grid";
         summary.textContent = lines;
         mailLink.href = "mailto:hello@seema.qa?subject=" + encodeURIComponent(msgs.subject + " — " + d.get("name")) + "&body=" + encodeURIComponent(lines);
         status.hidden = false; status.focus();
@@ -348,9 +350,29 @@
         d.set("elapsed", String(Date.now() - openedAt));
         d.set("page", location.href.split("#")[0]);
         ["utm_source", "utm_medium", "utm_campaign"].forEach(function (k) { d.set(k, q.get(k) || first[k] || ""); });
+        var btn = form.querySelector('[type="submit"]');
+        btn.disabled = true;
         fetch(form.dataset.endpoint, { method: "POST", body: d, headers: { Accept: "application/json" } })
-          .then(function (r) { if (!r.ok) throw new Error(); $("[data-sent]", status).hidden = false; $("[data-ready]", status).hidden = true; status.hidden = false; status.focus(); form.reset(); })
-          .catch(ready);
+          .then(function (r) {
+            if (r.ok) { $("[data-sent]", status).hidden = false; $("[data-ready]", status).style.display = "none"; status.hidden = false; status.focus(); form.reset(); return; }
+            if (r.status !== 400) throw new Error();
+            /* a field Seema One refused: show it on the form, never the email fallback */
+            return r.json().then(function (body) {
+              var first = null;
+              Object.keys((body && body.fields) || {}).forEach(function (k) {
+                var f = form.elements[k], wrap = f && f.closest && f.closest(".fld");
+                if (!wrap || !wrap.querySelector(".err")) return;  /* list choices have no message slot */
+                var why = body.fields[k];
+                setErr(f, why === "required" ? msgs.required : k === "email" ? msgs.email : k === "phone" ? msgs.phone
+                  : k === "message" && why === "short" ? msgs.short : (msgs.invalid || msgs.required));
+                first = first || f;
+              });
+              if (!first) throw new Error();
+              first.focus();
+            });
+          })
+          .catch(ready)
+          .then(function () { btn.disabled = false; });
       } else ready();
     });
   }

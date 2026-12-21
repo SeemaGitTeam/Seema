@@ -65,7 +65,7 @@
     </dl>
   </div>
   <div class="right light">
-    <form class="form" id="enquiry" novalidate data-endpoint="https://erp.seema.qa/seema/contact" data-msgs='{&quot;required&quot;: &quot;Please fill in this field.&quot;, &quot;email&quot;: &quot;Enter an email address like name@company.com.&quot;, &quot;short&quot;: &quot;Tell us a little more, at least 20 characters.&quot;, &quot;subject&quot;: &quot;Project enquiry&quot;, &quot;l_name&quot;: &quot;Name&quot;, &quot;l_company&quot;: &quot;Company&quot;, &quot;l_email&quot;: &quot;Email&quot;, &quot;l_phone&quot;: &quot;Phone&quot;, &quot;l_services&quot;: &quot;Services&quot;, &quot;l_budget&quot;: &quot;Budget&quot;, &quot;l_timeline&quot;: &quot;Timeline&quot;, &quot;l_lang&quot;: &quot;Preferred language&quot;}' aria-labelledby="form-h">
+    <form class="form" id="enquiry" novalidate data-endpoint="https://erp.seema.qa/seema/contact" data-msgs='{&quot;required&quot;: &quot;Please fill in this field.&quot;, &quot;email&quot;: &quot;Enter an email address like name@company.com.&quot;, &quot;short&quot;: &quot;Tell us a little more, at least 20 characters.&quot;, &quot;subject&quot;: &quot;Project enquiry&quot;, &quot;l_name&quot;: &quot;Name&quot;, &quot;l_company&quot;: &quot;Company&quot;, &quot;l_email&quot;: &quot;Email&quot;, &quot;l_phone&quot;: &quot;Phone&quot;, &quot;l_services&quot;: &quot;Services&quot;, &quot;l_budget&quot;: &quot;Budget&quot;, &quot;l_timeline&quot;: &quot;Timeline&quot;, &quot;l_lang&quot;: &quot;Preferred language&quot;, &quot;phone&quot;: &quot;Enter a phone number with 8 to 15 digits, like +974 5555 1234.&quot;, &quot;invalid&quot;: &quot;Please check this field.&quot;}' aria-labelledby="form-h">
       <p class="lead c2" id="form-h">Tell us about the business and what you want to change. The more we know, the better our first conversation will be.</p>
       <fieldset class="fs"><legend><span class="idx">01</span><span class="t-m">About you</span></legend>
         <div class="row2"><div class="fld"><label for="name">Full name</label><input class="inp" id="name" name="name" type="text" required aria-required="true" autocomplete="name" aria-describedby="name-err"><p class="err" id="name-err" aria-live="polite"></p></div><div class="fld"><label for="company">Company <span class="opt">(optional)</span></label><input class="inp" id="company" name="company" type="text" autocomplete="organization" aria-describedby="company-err"><p class="err" id="company-err" aria-live="polite"></p></div></div>
@@ -89,8 +89,8 @@
         <p>We use your details only to reply to this enquiry. <a href="privacy.html">Privacy notice</a></p></div>
       <div class="form-status" id="enquiry-status" tabindex="-1" hidden role="status">
         <div data-ready style="display:grid;gap:1rem">
-          <p class="t-m">Your enquiry is ready.</p>
-          <p class="c2">This site is not yet connected to a mail service, so nothing has been sent. Copy the summary below and send it to hello@seema.qa, or open it in your email app.</p>
+          <p class="t-m">Your enquiry was not sent.</p>
+          <p class="c2">We could not send your enquiry just now. Copy the summary below and send it to hello@seema.qa, or open it in your email app.</p>
           <pre id="enquiry-summary"></pre>
           <div class="row"><button class="btn" type="button" data-copy="#enquiry-summary" data-done="Copied"><svg class="pt " viewBox="-136 -104 272 176" aria-hidden="true" focusable="false"><path d="M72 29 129-84Q134-92 129-97.5 124-103 117-101 72-92 26.5-83.5-19-75-66-67-68-66-71-64.5-74-63-75-61L-131 53Q-135 60-130.5 65.5-126 71-119 70-73 62-27.5 53 18 44 64 36 70 33 72 29Z"/></svg><span>Copy summary</span></button>
             <a class="lnk" id="enquiry-mail" href="mailto:hello@seema.qa"><span>Open in email app</span><svg class="arr" viewBox="0 0 36 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h31M26 5l7 7-7 7"/></svg></a></div>
@@ -127,6 +127,6 @@
     <p class="ft-bottom" style="border:0;padding-top:.6rem">Photography: interim images, graded to the Seema palette. To be replaced with commissioned work.</p>
   </div>
 </footer>
-<script src="assets/js/seema.js" defer></script>
+<script src="assets/js/seema.js?v=20261221b" defer></script>
 </body>
 </html>
