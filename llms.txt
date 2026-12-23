@@ -28,3 +28,4 @@
 - [Work and case studies](https://seema.qa/work.html)
 - [Insights](https://seema.qa/insights.html)
 - [Contact and FAQ](https://seema.qa/contact.html)
+- [Careers: open positions and how to apply](https://seema.qa/careers.html)

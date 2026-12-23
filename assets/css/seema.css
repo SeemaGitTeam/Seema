@@ -1071,3 +1071,32 @@ html[dir="rtl"] .sd-mk { transform: translate(46%, -44%) rotate(3deg); left: aut
   .svc-detail .sd-copy { grid-column: 1 / span 6; }
   .svc-detail .sd-media { grid-column: 7 / span 6; }
 }
+
+/* ---------- Careers: open positions, screening questions, CV ---------- */
+.jobs { display: grid; gap: 10px; margin-block-start: .8rem; }
+.jobs-note { font-size: .95rem; }
+.jobs-note:empty { display: none; }
+.job { position: relative; display: block; }
+.job input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.job .jc { display: grid; gap: .35rem; padding: 1.1rem 1.3rem; border: 1px solid rgba(27,24,71,.22); transition: background .35s, border-color .35s, box-shadow .35s; }
+.job .jn { font-size: calc(1.15rem * var(--script)); font-weight: 500; color: var(--indigo); }
+.job .jm { font-size: .6875rem; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--c2); }
+html[lang="ar"] .job .jm { font-size: .9rem; letter-spacing: 0; }
+.job .js { font-size: .95rem; line-height: 1.55; color: var(--c2); }
+.job:hover .jc { border-color: rgba(27,24,71,.5); }
+.job input:checked + .jc { border-color: var(--indigo); box-shadow: inset 0 0 0 1px var(--indigo); background: rgba(27,24,71,.04); }
+.job input:focus-visible + .jc { outline: 1.5px solid var(--indigo); outline-offset: 3px; }
+.fld.has-error .job .jc { border-color: var(--saffron-deep); }
+.ko { display: grid; gap: 1.6rem; }
+.ko .kq { font-size: calc(1.05rem * var(--script)); line-height: 1.5; color: var(--indigo); margin: 0; }
+.fld.has-error .chip span { border-color: var(--saffron-deep); }
+.inp-file { min-height: 0; font-size: 1rem; background-image: none; padding-inline-end: 0; cursor: pointer; }
+.inp-file::file-selector-button { font: inherit; font-size: .9rem; margin-inline-end: 1rem; padding: .6em 1.1em; border: 1px solid rgba(27,24,71,.3); background: transparent; color: var(--indigo); cursor: pointer; }
+.fld .hint { font-size: .86rem; margin: 0; }
+.check { display: flex; gap: .9rem; align-items: flex-start; cursor: pointer; text-transform: none !important; letter-spacing: 0 !important; font-weight: 400 !important; font-size: .95rem !important; line-height: 1.55; color: var(--c2); }
+.check input { flex: none; width: 1.15rem; height: 1.15rem; margin-block-start: .2rem; accent-color: var(--indigo); }
+.check a { color: var(--indigo); text-decoration: underline; text-underline-offset: 3px; }
+.fld.has-error .check { color: var(--saffron-deep); }
+.fld label.job { font-family: inherit; font-size: inherit; font-weight: inherit; letter-spacing: 0; text-transform: none; color: inherit; }
+.form-status [data-fail], .form-status [data-sent] { display: grid; gap: 1rem; }
+.form-status [data-fail][hidden], .form-status [data-sent][hidden] { display: none; }

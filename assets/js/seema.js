@@ -376,6 +376,137 @@
       } else ready();
     });
   }
+
+  /* ---------- 11. Careers: open positions from Seema One, application with the CV ---------- */
+  var apply = $("#apply");
+  if (apply) {
+    var am = JSON.parse(apply.dataset.msgs || "{}");
+    var jobsBox = $("#jobs"), jobsNote = $("#jobs-note"), koBox = $("#ko"), koSet = $("#ko-set");
+    var aStatus = $("#apply-status"), aOpened = Date.now(), jobQs = { general: [] };
+    var CV_EXT = /\.(pdf|docx?)$/i, CV_MAX = 5 * 1024 * 1024;
+    var el = function (tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
+    var wrapOf = function (k) {
+      var w = apply.querySelector('[data-f="' + k + '"]'), f = apply.elements[k];
+      return w || (f && f.closest ? f.closest(".fld") : null);
+    };
+    var aErr = function (k, m) {
+      var w = wrapOf(k), out = w && w.querySelector(".err");
+      if (!w) return false;
+      w.classList.toggle("has-error", !!m);
+      if (out) out.textContent = m || "";
+      $$("input, textarea", w).forEach(function (f) { f.setAttribute("aria-invalid", m ? "true" : "false"); });
+      return true;
+    };
+    var posVal = function () { var c = apply.querySelector('input[name="position"]:checked'); return c ? c.value : ""; };
+    var focusFirst = function (k) { var w = wrapOf(k), f = w && $("input, textarea", w); if (f) f.focus(); };
+    var renderKo = function () {
+      var pos = posVal(), qs = jobQs[pos] || [];
+      koBox.textContent = "";
+      qs.forEach(function (q) {
+        var name = "ko_" + q.id, w = el("div", "fld"), chips = el("div", "chips");
+        w.setAttribute("data-f", name);
+        var p = el("p", "kq", (doc.lang === "ar" ? q.ar : q.en) || q.en); p.id = name + "-q";
+        chips.setAttribute("role", "radiogroup"); chips.setAttribute("aria-labelledby", p.id);
+        ["yes", "no"].forEach(function (v) {
+          var l = el("label", "chip"), i = el("input"); i.type = "radio"; i.name = name; i.value = v;
+          l.appendChild(i); l.appendChild(el("span", "", am[v])); chips.appendChild(l);
+        });
+        w.appendChild(p); w.appendChild(chips); w.appendChild(el("p", "err")); koBox.appendChild(w);
+      });
+      koSet.hidden = !qs.length;
+      $("[data-n4]", apply).textContent = qs.length ? (doc.lang === "ar" ? "٠٤" : "04") : (doc.lang === "ar" ? "٠٣" : "03");
+    };
+    apply.addEventListener("change", function (e) {
+      if (e.target.name === "position") { aErr("position", ""); renderKo(); }
+      else if (e.target.name && e.target.name.indexOf("ko_") === 0) aErr(e.target.name, "");
+    });
+    var general = $(".job--general", jobsBox);
+    fetch(apply.dataset.jobs, { headers: { Accept: "application/json" } })
+      .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
+      .then(function (data) {
+        jobQs.general = (data.general && data.general.questions) || [];
+        (data.jobs || []).forEach(function (j) {
+          jobQs[String(j.id)] = j.questions || [];
+          var l = el("label", "job"), i = el("input"), c = el("span", "jc");
+          i.type = "radio"; i.name = "position"; i.value = String(j.id);
+          c.appendChild(el("span", "jn", j.name));
+          var meta = [j.department, j.type].filter(Boolean).join(" · ");
+          if (meta) c.appendChild(el("span", "jm", meta));
+          if (j.summary) c.appendChild(el("span", "js", j.summary));
+          l.appendChild(i); l.appendChild(c); jobsBox.insertBefore(l, general);
+        });
+        jobsNote.textContent = (data.jobs || []).length ? "" : am.none;
+        var want = new URLSearchParams(location.search).get("position");
+        var pick = want && apply.querySelector('input[name="position"][value="' + want.replace(/[^\w-]/g, "") + '"]');
+        if (pick) pick.checked = true;
+        renderKo();
+      })
+      .catch(function () { jobsNote.textContent = am.failed; });
+
+    var aValidate = function () {
+      var bad = [], E = apply.elements;
+      var check = function (k, m) { aErr(k, m); if (m) bad.push(k); };
+      check("position", posVal() ? "" : am.position);
+      var name = E.name.value.trim(), email = E.email.value.trim(), phone = E.phone.value.trim(), li = E.linkedin.value.trim();
+      var digits = phone.replace(/\D/g, "").length;
+      check("name", name.length < 2 ? am.required : "");
+      check("email", !email ? am.required : !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) ? am.email : "");
+      check("phone", !phone ? am.required : (!/^[+\d\s().\-]+$/.test(phone) || digits < 8 || digits > 15) ? am.phone : "");
+      check("linkedin", li && !/^https?:\/\/([a-z]{2,3}\.)?linkedin\.com\/\S+$/i.test(li) ? am.linkedin : "");
+      (jobQs[posVal()] || []).forEach(function (q) { check("ko_" + q.id, E["ko_" + q.id].value ? "" : am.answer); });
+      var file = E.cv.files && E.cv.files[0];
+      check("cv", !file ? am.cv_required : !CV_EXT.test(file.name) ? am.cv_type : file.size > CV_MAX ? am.cv_large : "");
+      check("message", E.message.value.length > 4000 ? am.long : "");
+      check("consent", E.consent.checked ? "" : am.consent);
+      if (bad.length) focusFirst(bad[0]);
+      return !bad.length;
+    };
+    var showStatus = function (sent) {
+      $("[data-sent]", aStatus).hidden = !sent; $("[data-fail]", aStatus).hidden = sent;
+      aStatus.hidden = false; aStatus.focus();
+    };
+    apply.addEventListener("submit", function (e) {
+      e.preventDefault();
+      aStatus.hidden = true;
+      if (!aValidate()) return;
+      var d = new FormData(apply), q = new URLSearchParams(location.search), first = {};
+      try { first = JSON.parse(sessionStorage.getItem("s1v") || "{}"); } catch (err) {}
+      d.set("elapsed", String(Date.now() - aOpened));
+      d.set("page", location.href.split("#")[0]);
+      ["utm_source", "utm_medium", "utm_campaign"].forEach(function (k) { d.set(k, q.get(k) || first[k] || ""); });
+      var picked = apply.querySelector('input[name="position"]:checked'), role = picked ? $(".jn", picked.parentNode).textContent : "";
+      $("#apply-mail").href = "mailto:hello@seema.qa?subject=" + encodeURIComponent(am.subject + " — " + role + " — " + d.get("name"));
+      var btn = apply.querySelector('[type="submit"]');
+      btn.disabled = true;
+      fetch(apply.dataset.endpoint, { method: "POST", body: d, headers: { Accept: "application/json" } })
+        .then(function (r) {
+          if (r.ok) {
+            showStatus(true);
+            apply.reset();
+            renderKo();
+            return;
+          }
+          if (r.status !== 400 && r.status !== 413) throw new Error();
+          /* a field Seema One refused: show it on the form */
+          return r.json().then(function (body) {
+            var bad = [];
+            Object.keys((body && body.fields) || {}).forEach(function (k) {
+              var why = body.fields[k];
+              var m = k === "cv" ? (am["cv_" + why] || am.cv_type)
+                : k.indexOf("ko_") === 0 ? am.answer
+                : (k === "position" || k === "consent" || k === "linkedin") ? am[k]
+                : why === "required" ? am.required : k === "email" ? am.email : k === "phone" ? am.phone
+                : k === "message" ? am.long : am.invalid;
+              if (aErr(k, m)) bad.push(k);
+            });
+            if (!bad.length) throw new Error();
+            focusFirst(bad[0]);
+          });
+        })
+        .catch(function () { showStatus(false); })
+        .then(function () { btn.disabled = false; });
+    });
+  }
 })();
 
 /* ==========================================================================
