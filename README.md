@@ -22,7 +22,11 @@ Static bilingual (English / Arabic) website for Seema. No build step required.
 3. Tick **Enforce HTTPS** once the certificate is issued.
 
 ## Structure
-- `index.html` / `home.html` — English homepage
-- `ar/` — Arabic pages (`ar/index.html` = Arabic homepage)
-- `assets/` — CSS, JS, brand marks, icons, favicons, images
+- `index.html` — English homepage; `ar/` — Arabic pages (`ar/index.html` = Arabic homepage)
+- `assets/site.css`, `site.js`, `lens.js`, `seq.js`, `forms.js` — styles and scripts (forms post to erp.seema.qa)
+- `assets/logo/` — logo SVGs (`*-c` colour for light, `*-d` for dark), `assets/font/` — Selawik and Zain
+- `assets/img/`, `assets/film/` — images and service films
+- `home.html`, `work.html`, `case-*.html` — redirects from the 2026 site
 - `.nojekyll` — tells GitHub Pages to serve files as-is
+
+2027 identity (two-pin symbol, Seema blue to Violet). The 2026 site is in git history before the `rebrand-2027` branch.
